@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track My Bus - TripBus</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="logo"><a href="/" style="color: white; text-decoration: none;">TripBus</a></div>
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-search"></i> Search</a>
+                <a href="#"><i class="fas fa-ticket-alt"></i> My Bookings</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container main-content mt-5">
+        <div class="card shadow-sm p-4">
+            <h2 class="text-center mb-4"><i class="fas fa-map-marker-alt text-danger"></i> Live Bus Tracking</h2>
+            
+            <div class="tracking-info mb-4">
+                <div class="bus-details-track">
+                    <h4 class="text-primary">{{ bus_name }}</h4>
+                    <p class="text-muted">{{ source }} <i class="fas fa-long-arrow-alt-right"></i> {{ destination }}</p>
+                </div>
+                <div class="status-badge bg-success-light text-success">
+                    <i class="fas fa-circle"></i> On Time
+                </div>
+            </div>
+
+            <div class="map-placeholder">
+                <div class="map-simulation">
+                    <div class="bus-icon-move">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <div class="route-line"></div>
+                </div>
+            </div>
+
+            <div class="stops-list mt-4">
+                <div class="stop completed">
+                    <div class="stop-dot"></div>
+                    <div class="stop-name">{{ source }} (Departure)</div>
+                </div>
+                <div class="stop active">
+                    <div class="stop-dot"></div>
+                    <div class="stop-name">Current Location (Near Highway)</div>
+                </div>
+                <div class="stop">
+                    <div class="stop-dot"></div>
+                    <div class="stop-name">{{ destination }} (Arrival)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 py-4 bg-dark text-white text-center">
+        <p>&copy; 2024 TripBus. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

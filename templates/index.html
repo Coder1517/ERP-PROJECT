@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>redBus Clone - Online Bus Ticket Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="header">
+        <div class="container">
+            <div class="logo">TripBus</div>
+            <div class="nav-links">
+                <a href="#"><i class="fas fa-bus"></i> Bus Tickets</a>
+                <a href="/tourist_tours"><i class="fas fa-camera"></i> Tourist Tours</a>
+                <a href="/manage_booking"><i class="fas fa-ticket-alt"></i> Manage Booking</a>
+                <a href="#"><i class="fas fa-hotel"></i> Hotels</a>
+                <a href="#"><i class="fas fa-headset"></i> Help</a>
+                <a href="#"><i class="fas fa-user-circle"></i> Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <div class="container text-center">
+            <h1 class="fade-in">Book Your Next Journey with TripBus</h1>
+            <p class="lead text-white-50 fade-in" style="animation-delay: 0.2s;">India's most trusted platform for regular travel and city tours.</p>
+            <div class="mt-4 fade-in" style="animation-delay: 0.4s;">
+                <a href="/tourist_tours" class="btn-primary" style="display: inline-block; width: auto; padding: 12px 30px; border-radius: 30px; background: white; color: var(--primary-red); text-decoration: none; font-weight: 700; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">Explore Tourist Tours <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="z-index: 10; position: relative;">
+        <div class="search-container fade-in">
+            <form action="/search" method="post" style="display: contents;">
+                <div class="search-input-group">
+                    <label><i class="fas fa-map-marker-alt"></i> FROM</label>
+                    <select name="source" required>
+                        <option value="" disabled selected>Select Source</option>
+                        {% for s in sources %}
+                        <option>{{ s }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="search-input-group">
+                    <label><i class="fas fa-map-marker-alt"></i> TO</label>
+                    <select name="destination" required>
+                        <option value="" disabled selected>Select Destination</option>
+                        {% for d in destinations %}
+                        <option>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="search-input-group">
+                    <label><i class="far fa-calendar-alt"></i> DATE</label>
+                    <input type="date" name="date" id="travel_date_input" required>
+                    <script>
+                        document.getElementById('travel_date_input').valueAsDate = new Date();
+                        document.getElementById('travel_date_input').min = new Date().toISOString().split('T')[0];
+                    </script>
+                </div>
+
+                <button type="submit" class="btn-search">Search Buses</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container mt-5 pt-5 text-center">
+        <h2 class="mb-4">Why Book With Us?</h2>
+        <div style="display: flex; justify-content: space-around; gap: 20px;">
+            <div class="card p-4 shadow-sm" style="flex: 1; border-radius: 10px; background: white;">
+                <i class="fas fa-shield-alt fa-3x mb-3 text-danger"></i>
+                <h4>Safety+</h4>
+                <p class="text-muted">With Safety+, we ensure you travel safely in well-sanitized buses.</p>
+            </div>
+            <div class="card p-4 shadow-sm" style="flex: 1; border-radius: 10px; background: white;">
+                <i class="fas fa-tags fa-3x mb-3 text-danger"></i>
+                <h4>Lowest Price</h4>
+                <p class="text-muted">Get the best deals and coupons while booking your bus tickets.</p>
+            </div>
+            <div class="card p-4 shadow-sm" style="flex: 1; border-radius: 10px; background: white;">
+                <i class="fas fa-headset fa-3x mb-3 text-danger"></i>
+                <h4>24/7 Support</h4>
+                <p class="text-muted">Our customer care team is available 24/7 to help you with anything.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="mt-5 py-5 bg-dark text-white text-center">
+        <div class="container">
+            <p>&copy; 2024 redBus Clone - Built with passion.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Seats - {{ bus.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="logo"><a href="/" style="color: white; text-decoration: none;">TripBus</a></div>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div class="row" style="display: flex; gap: 30px; flex-wrap: wrap;">
+            
+            <!-- Seat Selection Area -->
+            <div style="flex: 2; min-width: 350px; max-width: 100%;">
+                <div class="seat-container">
+                    <h3 class="text-center mb-4">Select Seat for {{ bus.name }}</h3>
+                    
+                    {% if is_sleeper %}
+                    <div class="deck-selector mb-4 text-center">
+                        <button class="btn-deck active" onclick="toggleDeck('lower')">Lower Deck</button>
+                        <button class="btn-deck" onclick="toggleDeck('upper')">Upper Deck</button>
+                    </div>
+                    {% endif %}
+
+                    <div id="lower_deck" class="deck-view">
+                        <h5 class="mb-3 text-muted">{% if is_sleeper %}Lower Deck{% else %}Seat Layout{% endif %}</h5>
+                        <div class="seat-grid {% if is_sleeper %}Sleeper-layout{% else %}Seater-layout{% endif %}">
+                            {% set seats_per_row = 3 if is_sleeper else 4 %}
+                            {% for s in lower_seats %}
+                                {% set col_num = loop.index0 % seats_per_row %}
+                                
+                                {# Add Aisle indicator at the start of every row #}
+                                {% if col_num == 2 %}
+                                    <div class="aisle-col">AISLE</div>
+                                {% endif %}
+
+                                {% if s.number in booked_seats %}
+                                    <div class="seat booked {% if is_sleeper %}sleeper{% endif %}" 
+                                         style="grid-column: {{ col_num + 1 if col_num < 2 else col_num + 2 }};">
+                                        <span class="seat-number">{{ s.number }}</span>
+                                        <span class="seat-label">Sold</span>
+                                    </div>
+                                {% else %}
+                                    <div class="seat {% if s.is_window %}window{% endif %} {% if is_sleeper %}sleeper{% endif %}" 
+                                         onclick="selectSeat(this, '{{ s.number }}', '{{ s.type }}')"
+                                         style="grid-column: {{ col_num + 1 if col_num < 2 else col_num + 2 }};">
+                                        <span class="seat-number">{{ s.number }}</span>
+                                        <span class="seat-label">{{ s.type }}</span>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {% if is_sleeper %}
+                    <div id="upper_deck" class="deck-view" style="display: none;">
+                        <h5 class="mb-3 text-muted">Upper Deck</h5>
+                        <div class="seat-grid {% if is_sleeper %}Sleeper-layout{% else %}Seater-layout{% endif %}">
+                            {% set seats_per_row = 3 %}
+                            {% for s in upper_seats %}
+                                {% set col_num = loop.index0 % seats_per_row %}
+                                
+                                {% if col_num == 2 %}
+                                    <div class="aisle-col">AISLE</div>
+                                {% endif %}
+
+                                {% if s.number in booked_seats %}
+                                    <div class="seat booked sleeper"
+                                         style="grid-column: {{ col_num + 1 if col_num < 2 else col_num + 2 }};">
+                                        <span class="seat-number">{{ s.number }}</span>
+                                        <span class="seat-label">Sold</span>
+                                    </div>
+                                {% else %}
+                                    <div class="seat window sleeper" 
+                                         onclick="selectSeat(this, '{{ s.number }}', '{{ s.type }}')"
+                                         style="grid-column: {{ col_num + 1 if col_num < 2 else col_num + 2 }};">
+                                        <span class="seat-number">{{ s.number }}</span>
+                                        <span class="seat-label">{{ s.type }}</span>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="seat-legend mt-4">
+                        <div class="legend-item"><div class="box" style="background: white; border: 1px solid #ccc;"></div> Available</div>
+                        <div class="legend-item"><div class="box" style="background: var(--primary-red);"></div> Selected</div>
+                        <div class="legend-item"><div class="box" style="background: #e0e0e0;"></div> Booked</div>
+                        <div class="legend-item"><div class="box" style="background: #3498db;"></div> Window</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booking Form Area -->
+            <div style="flex: 1; min-width: 300px;">
+                <div class="form-card">
+                    <h3>Passenger Details</h3>
+                    <p class="text-muted mb-4">{{ bus.source }} <i class="fas fa-arrow-right"></i> {{ bus.destination }}</p>
+                    
+                    <form action="/payment" method="POST" id="bookingForm">
+                        <input type="hidden" name="bus_id" value="{{ bus.id }}">
+                        <input type="hidden" name="seat_number" id="hidden_seat_number">
+                        <input type="hidden" name="seat_type" id="hidden_seat_type">
+                        <input type="hidden" name="travel_date" value="{{ date }}">
+                        
+                        <div class="form-group">
+                            <label>Selected Seat</label>
+                            <div id="seat_display" style="padding: 12px; border: 1px solid #ddd; border-radius: 6px; background: #f9f9f9;">None selected</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Boarding Point</label>
+                            <select name="boarding" required>
+                                {% for point in bus.boarding_points %}
+                                    <option value="{{ point }}">{{ point }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Dropping Point</label>
+                            <select name="dropping" required>
+                                {% for point in bus.dropping_points %}
+                                    <option value="{{ point }}">{{ point }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Passenger Name</label>
+                            <input type="text" name="passenger" placeholder="Enter Full Name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" name="age" placeholder="Age" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option>Male</option>
+                                <option>Female</option>
+                                <option>Other</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" id="pay_btn" class="btn-primary" disabled>Proceed to Payment</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function selectSeat(element, seatNum, seatType) {
+            // Remove previous selection
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            
+            // Add selection
+            element.classList.add('selected');
+            
+            // Update inputs
+            const seatInput = document.getElementById('hidden_seat_number');
+            const typeInput = document.getElementById('hidden_seat_type');
+            const display = document.getElementById('seat_display');
+            
+            if(seatInput) seatInput.value = seatNum;
+            if(typeInput) typeInput.value = seatType;
+            if(display) display.innerHTML = `Seat <strong>${seatNum}</strong> (${seatType})`;
+            
+            // Enable button
+            const payBtn = document.getElementById('pay_btn');
+            if (payBtn) payBtn.disabled = false;
+        }
+
+        function toggleDeck(deck) {
+            document.querySelectorAll('.deck-view').forEach(v => v.style.display = 'none');
+            document.querySelectorAll('.btn-deck').forEach(b => b.classList.remove('active'));
+            
+            if (deck === 'lower') {
+                document.getElementById('lower_deck').style.display = 'block';
+                event.target.classList.add('active');
+            } else {
+                document.getElementById('upper_deck').style.display = 'block';
+                event.target.classList.add('active');
+            }
+        }
+    </script>
+
+</body>
+</html>

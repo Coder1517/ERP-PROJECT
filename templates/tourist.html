@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tourist Tours - TripBus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="header">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="logo"><a href="/" style="color: white; text-decoration: none;">TripBus</a></div>
+            <div class="nav-links">
+                <a href="/"><i class="fas fa-home"></i> Home</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 font-weight-bold">City Tourist Tours</h1>
+            <p class="lead text-muted">Explore the best of Mumbai, Bangalore, and Pune with our curated luxury tours.</p>
+        </div>
+
+        <div class="row" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 30px;">
+            {% for tour in tours %}
+            <div class="card shadow-sm border-0 fade-in" style="border-radius: 15px; overflow: hidden; background: white;">
+                <div style="height: 200px; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.3)), url('https://images.unsplash.com/photo-1529253355930-ddbe423a2ac7?auto=format&fit=crop&w=800&q=80'); background-size: cover; background-position: center;">
+                    <div class="p-4 text-white">
+                        <span class="badge bg-danger" style="padding: 5px 12px; border-radius: 20px;">{{ tour.city }}</span>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="mb-2">{{ tour.name }}</h3>
+                    <p class="text-muted mb-3"><i class="fas fa-map-marked-alt text-primary"></i> {{ tour.tour_name }}</p>
+                    
+                    <div class="d-flex justify-content-between mb-3 text-muted" style="font-size: 14px;">
+                        <span><i class="far fa-clock"></i> {{ tour.duration }}</span>
+                        <span><i class="fas fa-star text-warning"></i> {{ tour.rating }}</span>
+                    </div>
+
+                    <div class="mb-4">
+                        {% for amenity in tour.amenities %}
+                        <span style="font-size: 11px; background: #f8f9fa; padding: 4px 8px; border-radius: 4px; margin-right: 5px; color: #666;">
+                            <i class="fas fa-check text-success"></i> {{ amenity }}
+                        </span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h4 font-weight-bold text-dark">₹ {{ tour.price }}</span>
+                            <span class="text-muted" style="font-size: 12px;">/ person</span>
+                        </div>
+                        <a href="/book/{{ tour.id }}" class="btn-primary" style="padding: 10px 25px; border-radius: 8px; text-decoration: none; width: auto;">Book Tour</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <footer class="mt-5 py-5 bg-dark text-white text-center">
+        <p>&copy; 2024 TripBus - Discover India Like Never Before.</p>
+    </footer>
+
+</body>
+</html>
